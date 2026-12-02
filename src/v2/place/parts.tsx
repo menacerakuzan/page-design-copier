@@ -12,6 +12,7 @@ import { GalleryLightbox } from "@/components/GalleryLightbox";
 import { useBasket } from "@/lib/basketContext";
 import { objectDetailPath } from "@/lib/entityLinks";
 import { parseRepertoire } from "@/lib/repertoire";
+import { splitEventHtml } from "./eventText";
 import { kyivToday } from "@/lib/eventArchive";
 import { plain, useV2 } from "@/v2/i18n";
 import { EASE, Reveal } from "@/v2/components/ui";
@@ -627,34 +628,19 @@ export function EventStrip({ data, className = "" }: { data: PlacePageData; clas
 
 /* ── Подія: «Про подію» ────────────────────────────────────────────────── */
 
-const norm = (x: string) => x.toLowerCase().replace(/[^a-zа-яіїєґ0-9]+/gi, " ").replace(/\b(року|рік|на)\b/g, "").replace(/\s+/g, " ").trim();
-
 /**
- * Опис події з адмінки — здебільшого шаблон «Репертуар листопада 2026 року» +
- * «Придбати квитки: <посилання>». Розбираємо: посилання на квитки — окремо
- * (кнопкою), абзаци, що повторюють підзаголовок, порожні й «квиткові» — геть;
- * лишається справжній текст (якщо він є).
+ * Опис події з адмінки буває шаблоном «Репертуар листопада 2026 року» +
+ * «Придбати квитки: <посилання>», а буває справжнім текстом про виставу.
+ * Посилання на квитки — окремо (кнопкою); прибираємо лише короткий «ярлик»
+ * з квитками і точний повтор підзаголовка (він і так великий над текстом).
+ * Решта — абзаци, заголовки, цитати, текст без <p> — лишається як є.
  */
 export function useEventParts(data: PlacePageData) {
   const { short, more } = usePlaceHtml(data);
-  return useMemo(() => {
-    const html = [short, more].filter(Boolean).join("");
-    const doc = typeof DOMParser !== "undefined" ? new DOMParser().parseFromString(`<div>${html}</div>`, "text/html") : null;
-    let tickets = data.o?.website || "";
-    const keep: string[] = [];
-    const sub = norm(data.subtitle || "");
-    doc?.querySelectorAll("div > p, div > ul, div > ol").forEach((el) => {
-      const text = (el.textContent || "").trim();
-      const link = el.querySelector("a[href]")?.getAttribute("href") || "";
-      if (/квитк|ticket/i.test(text) && link) {
-        tickets ||= link;
-        return;
-      }
-      if (!text || (sub && norm(text) === sub) || (sub && sub.startsWith(norm(text)) && norm(text).length > 8)) return;
-      keep.push(el.outerHTML);
-    });
-    return { tickets, text: keep.join("") };
-  }, [short, more, data.o?.website, data.subtitle]);
+  return useMemo(
+    () => splitEventHtml([short, more].filter(Boolean).join(""), data.subtitle || "", data.o?.website || ""),
+    [short, more, data.o?.website, data.subtitle],
+  );
 }
 
 /**
