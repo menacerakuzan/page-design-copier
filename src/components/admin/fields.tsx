@@ -216,7 +216,8 @@ export const MediaField = ({ label, value, onChange, accept, isVideo }: {
           )}
         </div>
       )}
-      <input ref={fileRef} type="file" accept={accept} className="hidden" onChange={handleFile} />
+      {/* .heic явно: у Windows фільтр image/* фото з iPhone може не показувати (їх конвертує uploadMedia) */}
+      <input ref={fileRef} type="file" accept={accept.includes("image/*") ? `${accept},.heic,.heif` : accept} className="hidden" onChange={handleFile} />
       {value && (
         isVideo ? (
           <div className="relative mt-2 h-32 w-full overflow-hidden rounded-lg bg-[#002f5e]/5">

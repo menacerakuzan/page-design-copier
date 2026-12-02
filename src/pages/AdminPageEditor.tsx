@@ -197,7 +197,7 @@ const GalleryEditor = ({
               : <Upload className="h-3.5 w-3.5" />}
             Додати
           </button>
-          <input ref={fileRef} type="file" accept="image/*,video/*" multiple className="hidden" onChange={handleFileAdd} />
+          <input ref={fileRef} type="file" accept="image/*,.heic,.heif,video/*" multiple className="hidden" onChange={handleFileAdd} />
         </div>
       </div>
 

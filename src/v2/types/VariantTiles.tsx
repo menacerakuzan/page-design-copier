@@ -23,8 +23,13 @@ export function TypesTiles({ data }: { data: TypesPageData }) {
   const { active, setActive } = useActiveType(data);
   if (!active) return null;
 
-  // Вибір виду сторінку не гортає (власник: «щоб не уїжджало вниз»).
-  const pick = (key: string) => setActive(key);
+  // Вибір виду гортає до його місць (scroll-mt-24 у секції — відступ під шапку).
+  const pick = (key: string) => {
+    setActive(key);
+    requestAnimationFrame(() =>
+      document.getElementById("type-places")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }),
+    );
+  };
 
   return (
     <>

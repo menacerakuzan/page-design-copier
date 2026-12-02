@@ -56,13 +56,44 @@ async function uploadDirect(file: File, filePath: string): Promise<void> {
   if (!res.ok) throw new Error(document.documentElement.lang === "en" ? "File upload error" : "Помилка завантаження файлу");
 }
 
+const HEIC_RE = /\.(heic|heif)$/i;
+
+/**
+ * Фото з iPhone (HEIC) браузери, окрім Safari, не показують, а sharp на сервері
+ * зібраний без HEVC і прев'ю з них не робить — на сайті виходила порожня картинка.
+ * Тому перед завантаженням перетворюємо їх на JPEG. Бібліотека важка (wasm),
+ * тож вантажиться окремим чанком лише коли справді обрали HEIC.
+ */
+async function toBrowserImage(file: File): Promise<File> {
+  if (!HEIC_RE.test(file.name) && !/image\/hei[cf]/i.test(file.type)) return file;
+  const { heicTo } = await import("heic-to");
+  try {
+    const jpeg = await heicTo({ blob: file, type: "image/jpeg", quality: 0.9 });
+    return new File([jpeg], file.name.replace(HEIC_RE, "") + ".jpg", { type: "image/jpeg" });
+  } catch {
+    throw new Error("Не вдалося перетворити фото HEIC. Збережіть його як JPEG і спробуйте ще раз.");
+  }
+}
+
+/** Safari пише «Load failed», Chrome — «Failed to fetch»: обрив з'єднання, до сервера запит не дійшов. */
+const isNetworkError = (e: unknown) => e instanceof TypeError;
+
 /** Upload a media file (auto chunked for large files); returns its public URL. */
-export async function uploadMedia(file: File, onProgress?: (pct: number) => void): Promise<string> {
+export async function uploadMedia(input: File, onProgress?: (pct: number) => void): Promise<string> {
+  const file = await toBrowserImage(input);
   const filePath = randomFilePath(file);
-  if (file.size > CHUNK_THRESHOLD) {
-    await uploadChunked(file, filePath, onProgress);
-  } else {
-    await uploadDirect(file, filePath);
+  const send = () => (file.size > CHUNK_THRESHOLD ? uploadChunked(file, filePath, onProgress) : uploadDirect(file, filePath));
+  try {
+    await send();
+  } catch (e) {
+    if (!isNetworkError(e)) throw e;
+    // Одна повторна спроба: на мобільному інтернеті з'єднання часто рветься на мить.
+    try {
+      await send();
+    } catch (e2) {
+      if (!isNetworkError(e2)) throw e2;
+      throw new Error("Зв'язок із сервером обірвався під час завантаження. Перевірте інтернет і спробуйте ще раз.");
+    }
   }
   return mediaPublicUrl(filePath);
 }
