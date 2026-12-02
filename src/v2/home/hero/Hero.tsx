@@ -50,12 +50,12 @@ const HERO_GLASS =
  */
 export function Hero() {
   const { t, lang } = useV2();
-  const video = useVideoToggle();
   const desktop = useIsDesktop();
   // Зимова тема (вмикається в адмінці): гірлянда під бровою.
   const zyma = useZyma();
   // Відео: з адмінки (Сайт → Відео на головній) або вбудоване; зимове — поки ввімкнена тема.
   const clip = useHeroClip(desktop);
+  const video = useVideoToggle(clip.src);
   const cards = [
     { label: lang === "en" ? "Tourism types" : "Види туризму", href: "/types" },
     { label: lang === "en" ? "Information" : "Інформація", href: "/info" },

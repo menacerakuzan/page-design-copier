@@ -19,19 +19,29 @@ export const SOCIALS = [
   { label: "Facebook", href: "https://www.facebook.com/share/1BMayDdZLc/", Icon: Facebook },
 ];
 
-/** Керування фоновим відео: пауза (WCAG 2.2.2) і повага до «зменшити рух». */
-export function useVideoToggle() {
+/**
+ * Керування фоновим відео: пауза (WCAG 2.2.2) і повага до «зменшити рух».
+ *
+ * `src` — поточний файл: відео обирається не одразу (чекаємо налаштувань), тож
+ * play() викликаємо лише коли файл уже є і щоразу, коли він змінюється. Паузу
+ * ставимо лише якщо браузер справді заборонив автозапуск (NotAllowedError):
+ * Safari відхиляє play() і без файлу, і при зміні файлу (AbortError) — це не
+ * привід зупиняти відео.
+ */
+export function useVideoToggle(src?: string) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(!reduce);
   useEffect(() => {
     const v = ref.current;
-    if (!v) return;
+    if (!v || !src) return;
     if (playing) {
       const p = v.play() as Promise<void> | undefined;
-      p?.catch?.(() => setPlaying(false));
+      p?.catch?.((e: unknown) => {
+        if ((e as { name?: string })?.name === "NotAllowedError") setPlaying(false);
+      });
     } else v.pause();
-  }, [playing]);
+  }, [playing, src]);
   const toggle = useCallback(() => setPlaying((p) => !p), []);
   return { ref, playing, toggle };
 }
