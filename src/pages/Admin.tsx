@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, MapPin, Building2, Landmark, Plus, Settings2, AlertCircle, LayoutDashboard, Calendar, UtensilsCrossed, BedDouble, ChevronRight, Palmtree, Newspaper, LogOut, Languages, Route, UserRound, Headphones, ListChecks, QrCode, Snowflake, X } from "lucide-react";
+import { CheckCircle2, MapPin, Building2, Landmark, Plus, Settings2, AlertCircle, LayoutDashboard, Calendar, UtensilsCrossed, BedDouble, ChevronRight, Palmtree, Newspaper, LogOut, Languages, Route, UserRound, Headphones, ListChecks, QrCode, Snowflake, Film, X } from "lucide-react";
 import { translateFields } from "@/lib/translate";
 import AdminLoginGate from "@/components/AdminLoginGate";
 import { adminLogout } from "@/lib/adminAuth";
@@ -18,6 +18,7 @@ import { GuidesAdmin } from "./admin/GuidesAdmin";
 import { PollsAdmin } from "./admin/PollsAdmin";
 import { QrCodesAdmin } from "./admin/QrCodesAdmin";
 import WinterThemeAdmin from "./admin/WinterThemeAdmin";
+import HeroVideoAdmin from "./admin/HeroVideoAdmin";
 import RichTextEditor from "@/components/RichTextEditor";
 import { slugify } from "@/lib/slug";
 import { uid } from "@/lib/id";
@@ -29,7 +30,7 @@ import { Label, Input, Textarea, MultiField, FormSelect, FieldGroup, SaveBtn, Me
 
 type AdminSection =
   | "districts" | "cities" | "places" | "constructor"
-  | "tourism-types" | "articles" | "routes" | "guides" | "polls" | "qr-codes" | "winter"
+  | "tourism-types" | "articles" | "routes" | "guides" | "polls" | "qr-codes" | "winter" | "hero-video"
   | "pages-district" | "pages-city" | "pages-place";
 
 type PlacePageType = TourismObjectType;
@@ -549,6 +550,7 @@ const Admin = () => {
                   { id: "guides" as AdminSection, label: "Гіди", icon: <UserRound className="h-4 w-4" /> },
                   { id: "polls" as AdminSection, label: "Опитування", icon: <ListChecks className="h-4 w-4" /> },
                   { id: "qr-codes" as AdminSection, label: "QR-коди", icon: <QrCode className="h-4 w-4" /> },
+                  { id: "hero-video" as AdminSection, label: "Відео на головній", icon: <Film className="h-4 w-4" /> },
                   { id: "winter" as AdminSection, label: "Зимова тема", icon: <Snowflake className="h-4 w-4" /> },
                 ].map(item => (
                   <button key={item.id} type="button" onClick={() => setSection(item.id)}
@@ -1261,6 +1263,10 @@ const Admin = () => {
 
             {section === "winter" && (
               <WinterThemeAdmin showToast={showToast} />
+            )}
+
+            {section === "hero-video" && (
+              <HeroVideoAdmin showToast={showToast} />
             )}
 
           </main>

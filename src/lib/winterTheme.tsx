@@ -20,11 +20,14 @@ const TOKEN_KEY = "odesa-winter-token";
 type WinterContextValue = {
   active: boolean;
   mode: WinterMode;
+  /** Налаштування вже відоме (щоб не почати вантажити звичайне відео хіро, а потім перемкнутись на зимове). */
+  ready: boolean;
 };
 
 const WinterContext = createContext<WinterContextValue>({
   active: false,
   mode: "off",
+  ready: true,
 });
 
 const readStorage = (key: string) => {
@@ -57,7 +60,7 @@ export function WinterThemeProvider({ children }: { children: ReactNode }) {
   const [token] = useState(consumeUrlToken);
   const [tokenHash, setTokenHash] = useState<string | null>(null);
 
-  const { data: setting } = useQuery({
+  const { data: setting, isPending } = useQuery({
     queryKey: ["site-settings", "winter"],
     queryFn: loadWinterSetting,
     staleTime: 5 * 60_000,
@@ -75,7 +78,10 @@ export function WinterThemeProvider({ children }: { children: ReactNode }) {
     mode === "on" ||
     (mode === "preview" && (!!getAdminToken() || (!!tokenHash && tokenHash === setting?.tokenHash)));
 
-  const value = useMemo<WinterContextValue>(() => ({ active, mode }), [active, mode]);
+  // Прихований перегляд: поки рахується хеш токена з посилання, тема ще «невідома»
+  const ready = !isPending && (!token || !globalThis.crypto?.subtle || tokenHash !== null);
+
+  const value = useMemo<WinterContextValue>(() => ({ active, mode, ready }), [active, mode, ready]);
 
   return <WinterContext.Provider value={value}>{children}</WinterContext.Provider>;
 }

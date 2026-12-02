@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import heroVideo from "@/assets/episode-01.mp4";
-import heroPoster from "@/assets/episode-01-poster.jpg";
 import geminiLogo from "@/assets/gemini-svg-2.svg";
 import { useV2 } from "@/v2/i18n";
 import { Brow, PlayToggle, SOCIALS, useVideoToggle } from "./shared";
@@ -10,9 +8,7 @@ import { ExpandSearch, MusicButton } from "./HeroControls";
 import { SnowToggle } from "@/v2/winter/SnowToggle";
 import { BrowGarland } from "@/v2/winter/Garland";
 import { useZyma } from "@/v2/winter/useZyma";
-
-/** Кольорокорекція відео: трохи більше кольору й контрасту, легке тепло. */
-const GRADE = "saturate(1.22) contrast(1.06) brightness(1.04) sepia(0.08)";
+import { useHeroClip } from "./useHeroClip";
 
 /** Чи екран ширший за телефон (md, 768px) — щоб кнопку музики малювати в одному місці. */
 function useIsDesktop() {
@@ -56,8 +52,10 @@ export function Hero() {
   const { t, lang } = useV2();
   const video = useVideoToggle();
   const desktop = useIsDesktop();
-  // Зимова тема (вмикається в адмінці): гірлянда під бровою
+  // Зимова тема (вмикається в адмінці): гірлянда під бровою.
   const zyma = useZyma();
+  // Відео: з адмінки (Сайт → Відео на головній) або вбудоване; зимове — поки ввімкнена тема.
+  const clip = useHeroClip(desktop);
   const cards = [
     { label: lang === "en" ? "Tourism types" : "Види туризму", href: "/types" },
     { label: lang === "en" ? "Information" : "Інформація", href: "/info" },
@@ -67,15 +65,16 @@ export function Hero() {
     <section id="v2-hero" aria-labelledby="hero-title" className="relative flex min-h-svh flex-col overflow-hidden text-o-sand">
       <video
         ref={video.ref}
-        src={heroVideo}
-        poster={heroPoster}
+        src={clip.src}
+        poster={clip.poster}
+        autoPlay={video.playing}
         loop
         muted
         playsInline
         preload="auto"
         aria-hidden="true"
-        className="absolute inset-0 h-full w-full object-cover transition-[filter] duration-700"
-        style={{ filter: GRADE }}
+        className="absolute inset-0 h-full w-full bg-o-deep object-cover transition-[filter] duration-700"
+        style={{ filter: clip.filter }}
       />
       {/* Затемнення легше, ніж на старому сайті (21–60% замість 28–82%),
           щоб відео лишалося живим; читабельність тексту — м'якою тінню. */}
