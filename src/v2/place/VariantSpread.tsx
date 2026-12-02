@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Calendar, Globe, Images, MapPin } from "lucide-react";
+import { ArrowUpRight, Calendar, Globe, Images, MapPin, Ticket } from "lucide-react";
 import { Img } from "@/components/Img";
 import { HeroBackgroundVideo } from "@/components/HeroBackgroundVideo";
 import { useV2 } from "@/v2/i18n";
@@ -202,7 +202,14 @@ function EventAbout({ data }: { data: PlacePageData }) {
             <RichText html={text} className="mt-7 text-[17px] leading-[1.7] text-o-sea/85 sm:text-[18.5px]" />
           </Reveal>
           <Reveal delay={0.06} y={20}>
-            {data.venue ? <VenueCard data={data} vertical /> : <EventInfo data={data} tickets={tickets} vertical />}
+            {data.venue ? (
+              <>
+                <VenueCard data={data} vertical />
+                <TicketsLink href={tickets} className="mt-4" />
+              </>
+            ) : (
+              <EventInfo data={data} tickets={tickets} vertical />
+            )}
           </Reveal>
         </div>
       ) : (
@@ -210,11 +217,40 @@ function EventAbout({ data }: { data: PlacePageData }) {
           <Reveal>{head}</Reveal>
           <Reveal className="mt-8" y={20}>
             {/* Немає місця проведення в базі — замість картки закладу коротка довідка */}
-            {data.venue ? <VenueCard data={data} /> : <EventInfo data={data} tickets={tickets} />}
+            {data.venue ? (
+              <>
+                <VenueCard data={data} />
+                <TicketsLink href={tickets} className="mt-4" />
+              </>
+            ) : (
+              <EventInfo data={data} tickets={tickets} />
+            )}
           </Reveal>
         </>
       )}
     </section>
+  );
+}
+
+/**
+ * Посилання на квитки для події з прив'язаним закладом: рядок «Придбати квитки»
+ * useEventParts прибирає з опису, а картка закладу його не показує — без цієї
+ * кнопки посилання з опису зникало зі сторінки зовсім.
+ */
+function TicketsLink({ href, className = "" }: { href: string; className?: string }) {
+  const { t } = useV2();
+  if (!href) return null;
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className={`inline-flex items-center gap-2 rounded-full bg-o-wine px-5 py-2.5 text-[14.5px] font-semibold text-white transition-colors hover:bg-o-wine/90 ${className}`}
+    >
+      <Ticket className="h-4 w-4" aria-hidden="true" />
+      {t("buyTickets")}
+      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+    </a>
   );
 }
 
