@@ -21,6 +21,7 @@ import { useDialogA11y } from "@/hooks/useDialogA11y";
 import { useV2 } from "@/v2/i18n";
 import { EASE, Logo, Shield } from "./ui";
 import { SearchBox } from "./SearchBox";
+import { SnowToggle } from "@/v2/winter/SnowToggle";
 
 export const NAV = [
   { to: "/districts", key: "navDistricts" },
@@ -213,6 +214,9 @@ export function Header({
           </nav>
 
           <div className="flex items-center gap-1 sm:gap-1.5">
+            <SnowToggle
+              className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${dark ? "hover:bg-o-sand/15" : "hover:bg-o-sea/[0.07]"}`}
+            />
             <MusicToggle dark={dark} />
             <button
               type="button"

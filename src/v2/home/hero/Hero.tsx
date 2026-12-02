@@ -7,6 +7,9 @@ import geminiLogo from "@/assets/gemini-svg-2.svg";
 import { useV2 } from "@/v2/i18n";
 import { Brow, PlayToggle, SOCIALS, useVideoToggle } from "./shared";
 import { ExpandSearch, MusicButton } from "./HeroControls";
+import { SnowToggle } from "@/v2/winter/SnowToggle";
+import { BrowGarland } from "@/v2/winter/Garland";
+import { useZyma } from "@/v2/winter/useZyma";
 
 /** Кольорокорекція відео: трохи більше кольору й контрасту, легке тепло. */
 const GRADE = "saturate(1.22) contrast(1.06) brightness(1.04) sepia(0.08)";
@@ -38,6 +41,12 @@ function Socials() {
   );
 }
 
+/** Кнопка снігу на хіро — у тому ж вигляді, що й сусідня пауза відео. */
+const HERO_ROUND =
+  "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-o-sand text-o-sea shadow-[0_10px_24px_-8px_rgba(0,10,30,0.5)] transition-colors hover:bg-o-sun";
+const HERO_GLASS =
+  "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-o-deep/30 text-o-sand ring-1 ring-o-sand/30 backdrop-blur-md transition-colors hover:bg-o-sand hover:text-o-sea";
+
 /**
  * Перший екран зі старої головної. ПК — як було; телефон: герб посередині між
  * шапкою й заголовком, заголовок і кнопка «Маршрути» над посиланнями внизу,
@@ -47,6 +56,8 @@ export function Hero() {
   const { t, lang } = useV2();
   const video = useVideoToggle();
   const desktop = useIsDesktop();
+  // Зимова тема (вмикається в адмінці): гірлянда під бровою
+  const zyma = useZyma();
   const cards = [
     { label: lang === "en" ? "Tourism types" : "Види туризму", href: "/types" },
     { label: lang === "en" ? "Information" : "Інформація", href: "/info" },
@@ -71,7 +82,7 @@ export function Hero() {
       <div className="absolute inset-0 hidden bg-[linear-gradient(180deg,rgba(0,12,33,0.21),rgba(0,12,33,0.6))] md:block" />
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,12,33,0.37),rgba(0,12,33,0.6))] md:hidden" />
 
-      <Brow />
+      <Brow below={zyma ? <BrowGarland /> : undefined} />
 
       <div className="relative z-10 mx-auto flex w-full max-w-[1320px] flex-1 flex-col items-center px-4 pb-[calc(100px+env(safe-area-inset-bottom))] text-center md:px-6 md:pb-8">
         {/* Телефон: заголовок і кнопка стоять там же, де й були (фіксований відступ над посиланнями внизу),
@@ -133,7 +144,11 @@ export function Hero() {
                 <div className="inline-flex h-11 items-center gap-4 rounded-full bg-o-sand px-5 text-[#00376c]">
                   <Socials />
                 </div>
-                <PlayToggle playing={video.playing} onToggle={video.toggle} className="!h-11 !w-11 !bg-o-sand !text-o-sea !ring-0 shadow-[0_10px_24px_-8px_rgba(0,10,30,0.5)] backdrop-blur-none" />
+                {/* Сніг (лише в зимовій темі) — поруч із паузою: обидві зупиняють рух */}
+                <div className="flex items-center gap-2">
+                  <SnowToggle className={HERO_ROUND} iconClass="h-5 w-5" />
+                  <PlayToggle playing={video.playing} onToggle={video.toggle} className="!h-11 !w-11 !bg-o-sand !text-o-sea !ring-0 shadow-[0_10px_24px_-8px_rgba(0,10,30,0.5)] backdrop-blur-none" />
+                </div>
               </div>
             )}
           </div>
@@ -148,7 +163,10 @@ export function Hero() {
             <MusicButton />
             <ExpandSearch />
           </div>
-          <PlayToggle playing={video.playing} onToggle={video.toggle} className="absolute bottom-8 right-6 z-20 !h-11 !w-11" />
+          <div className="absolute bottom-8 right-6 z-20 flex flex-col items-center gap-3">
+            <SnowToggle className={HERO_GLASS} iconClass="h-[18px] w-[18px]" />
+            <PlayToggle playing={video.playing} onToggle={video.toggle} className="!h-11 !w-11" />
+          </div>
         </>
       )}
     </section>

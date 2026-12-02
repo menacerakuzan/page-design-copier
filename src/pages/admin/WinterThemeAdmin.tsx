@@ -11,7 +11,7 @@ type ShowToast = (msg: string, ok?: boolean) => void;
 const MODES: { id: WinterMode; title: string; desc: string; icon: React.ReactNode }[] = [
   { id: "off", title: "Вимкнено", desc: "Звичайний сайт для всіх.", icon: <EyeOff className="h-4 w-4" /> },
   { id: "preview", title: "Прихований перегляд", desc: "Бачать лише ті, хто відкрив приховане посилання, і адміністратори в цій вкладці.", icon: <Link2 className="h-4 w-4" /> },
-  { id: "on", title: "Для всіх", desc: "Гірлянда, сніг, заставка й зимовий блок на головній — для всіх відвідувачів.", icon: <Users className="h-4 w-4" /> },
+  { id: "on", title: "Для всіх", desc: "Сніг, гірлянда на головній і ялинка у футері — для всіх відвідувачів.", icon: <Users className="h-4 w-4" /> },
 ];
 
 /**
@@ -70,7 +70,7 @@ export default function WinterThemeAdmin({ showToast }: { showToast: ShowToast }
         <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#002f5e] text-[#fff2e8]"><Snowflake className="h-5 w-5" /></span>
         <div>
           <h2 className="text-[22px] font-semibold text-[#002f5e]">Зимова тема</h2>
-          <p className="text-[13px] text-[#002f5e]/70">Новорічне оформлення: гірлянда зі шнурком-вимикачем, сніг, ялинки, Святий Миколай, заставка і «замерзле вікно» на головній.</p>
+          <p className="text-[13px] text-[#002f5e]/70">Новорічне оформлення: сніг на всіх сторінках, гірлянда з іграшками й вертепною зіркою під шапкою головної, ялинка у футері. Відвідувач може сам вимкнути сніг кнопкою ❄ поруч із музикою.</p>
         </div>
       </div>
 

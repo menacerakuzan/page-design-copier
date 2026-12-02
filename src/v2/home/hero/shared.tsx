@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { Facebook, Instagram, Pause, Play } from "lucide-react";
@@ -62,7 +62,10 @@ export function PlayToggle({ playing, onToggle, className = "", labels }: {
  * заокругленим низом, «ОДЕЩИНА» по центру й навігація з обох боків.
  * На телефоні — лише «✦ ОДЕЩИНА ✦» (навігація там у доку знизу).
  */
-export function Brow() {
+export function Brow({ below }: {
+  /** Що висить під плашкою (зимова гірлянда), на всю її ширину. */
+  below?: ReactNode;
+} = {}) {
   const { t: old } = useLang();
   const { count } = useBasket();
   const reduce = useReducedMotion();
@@ -90,6 +93,7 @@ export function Brow() {
       transition={{ duration: 0.75, ease: EASE }}
       className="relative z-20 mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-10"
     >
+      <div className="relative">
       <div className="rounded-b-[36px] bg-o-sand px-4 pb-2.5 pt-2.5 text-[#00376c] shadow-[0_8px_24px_-18px_rgba(0,47,94,0.35)] md:rounded-b-[48px] md:px-5 md:pb-3.5 md:pt-3.5 lg:px-8">
         {/* Мобільний: лише слово-логотип між зірочками — навігація є в доку знизу */}
         <div className="flex items-center justify-center gap-3 md:hidden">
@@ -124,6 +128,8 @@ export function Brow() {
             <button type="button" onClick={toFooter} className="whitespace-nowrap transition-opacity hover:opacity-75">{old("contacts")}</button>
           </nav>
         </div>
+      </div>
+      {below}
       </div>
     </motion.header>
   );

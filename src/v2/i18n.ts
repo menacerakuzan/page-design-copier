@@ -302,6 +302,8 @@ const dict = {
     toTop: "Нагору",
     accessibility: "Доступність",
     lang: "Мова",
+    snowOff: "Вимкнути сніг",
+    snowOn: "Увімкнути сніг",
   },
   en: {
     navDistricts: "Districts",
@@ -603,6 +605,8 @@ const dict = {
     toTop: "Back to top",
     accessibility: "Accessibility",
     lang: "Language",
+    snowOff: "Turn off snow",
+    snowOn: "Turn on snow",
   },
 } as const;
 

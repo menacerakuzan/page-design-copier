@@ -5,6 +5,8 @@ import { ArrowUp, Facebook, Instagram, Mail } from "lucide-react";
 import { useReducedMotion } from "framer-motion";
 import { useV2 } from "@/v2/i18n";
 import { Shield } from "./ui";
+import { useZyma } from "@/v2/winter/useZyma";
+import { Tree } from "@/v2/winter/Tree";
 
 const TikTok = ({ className = "h-5 w-5" }: { className?: string }) => (
   <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
@@ -139,6 +141,7 @@ export function Footer() {
   const reduce = useReducedMotion();
   const footerRef = useRef<HTMLElement>(null);
   useOverscrollColor(footerRef);
+  const zyma = useZyma();
   const cols = [
     {
       title: t("footerTravel"),
@@ -163,8 +166,16 @@ export function Footer() {
   return (
     // .v2 — стилі нового дизайну й на старих сторінках (там кореня .v2 ще немає).
     <div className="v2">
-    <footer ref={footerRef} className="bg-o-sand pt-2">
-      <Waves />
+    <footer ref={footerRef} className={`bg-o-sand ${zyma ? "pt-[96px] sm:pt-[150px]" : "pt-2"}`}>
+      {zyma ? (
+        // Зимова тема (вмикається в адмінці): ялинка «на березі» — хвилі перекривають її низ
+        <div className="relative">
+          <Tree className="absolute bottom-[14px] right-5 w-[92px] sm:right-[8%] sm:w-[160px]" />
+          <Waves />
+        </div>
+      ) : (
+        <Waves />
+      )}
       <div className="bg-o-wine text-o-sand">
         {/* Знизу на телефоні — місце під плаваючий док: винне тло йде під нього,
             а останні рядки не ховаються за ним. */}

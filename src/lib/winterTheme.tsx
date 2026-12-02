@@ -11,30 +11,20 @@ import { loadWinterSetting, sha256Hex, type WinterMode } from "@/lib/siteSetting
  * (токен запам'ятовується в цьому браузері), і залогінені адміністратори.
  * `?winter=off` — забути токен і повернутись до звичайного сайту.
  *
- * Уся зимова графіка (гірлянда, сніг, ялинки, заставка) — в окремих lazy-чанках
- * src/components/winter/*, тож звичайні відвідувачі її навіть не завантажують.
+ * Сама тема — src/v2/winter/* (сніг окремим lazy-чанком, гірлянда під бровою
+ * головної, ялинка у футері, кнопка ❄). Вмикає її хук useZyma.
  */
 
 const TOKEN_KEY = "odesa-winter-token";
-const LIGHTS_KEY = "odesa-winter-lights";
 
 type WinterContextValue = {
   active: boolean;
   mode: WinterMode;
-  /**
-   * Святкові ефекти (мерехтіння гірлянди, сніг, анімації персонажів).
-   * Відвідувач вимикає їх шнурком гірлянди — це і є механізм «пауза» для
-   * рухомого контенту довше 5 с (WCAG 2.2.2). Вибір запам'ятовуємо.
-   */
-  lightsOn: boolean;
-  setLightsOn: (on: boolean) => void;
 };
 
 const WinterContext = createContext<WinterContextValue>({
   active: false,
   mode: "off",
-  lightsOn: true,
-  setLightsOn: () => {},
 });
 
 const readStorage = (key: string) => {
@@ -66,7 +56,6 @@ function consumeUrlToken(): string | null {
 export function WinterThemeProvider({ children }: { children: ReactNode }) {
   const [token] = useState(consumeUrlToken);
   const [tokenHash, setTokenHash] = useState<string | null>(null);
-  const [lightsOn, setLightsOnState] = useState(() => readStorage(LIGHTS_KEY) !== "off");
 
   const { data: setting } = useQuery({
     queryKey: ["site-settings", "winter"],
@@ -86,26 +75,7 @@ export function WinterThemeProvider({ children }: { children: ReactNode }) {
     mode === "on" ||
     (mode === "preview" && (!!getAdminToken() || (!!tokenHash && tokenHash === setting?.tokenHash)));
 
-  useEffect(() => {
-    const root = document.documentElement;
-    if (active) {
-      root.dataset.season = "winter";
-      root.dataset.winterFx = lightsOn ? "on" : "off";
-    } else {
-      delete root.dataset.season;
-      delete root.dataset.winterFx;
-    }
-  }, [active, lightsOn]);
-
-  const value = useMemo<WinterContextValue>(() => ({
-    active,
-    mode,
-    lightsOn,
-    setLightsOn: (on) => {
-      setLightsOnState(on);
-      writeStorage(LIGHTS_KEY, on ? null : "off");
-    },
-  }), [active, mode, lightsOn]);
+  const value = useMemo<WinterContextValue>(() => ({ active, mode }), [active, mode]);
 
   return <WinterContext.Provider value={value}>{children}</WinterContext.Provider>;
 }

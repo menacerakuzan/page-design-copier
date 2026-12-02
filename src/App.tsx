@@ -4,11 +4,12 @@ import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { loadPublicSnapshot, loadPublishedContentCards } from "@/lib/adminRepository";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { LangProvider } from "@/lib/langContext";
-import { WinterThemeProvider, useWinterTheme } from "@/lib/winterTheme";
+import { WinterThemeProvider } from "@/lib/winterTheme";
 import { BasketProvider } from "@/lib/basketContext";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { SkipLink } from "@/components/SkipLink";
 import { EasterEgg } from "./v2/easter/EasterEgg";
+import { useZyma } from "./v2/winter/useZyma";
 import { MobileDock } from "./v2/components/Header";
 import { MusicProvider } from "./v2/lib/music";
 import { LegacyV2Redirect } from "@/lib/legacyV2Redirect";
@@ -120,22 +121,21 @@ const RouteFallback = () => (
  * усе дерево, бо вони рендеряться поза основним ErrorBoundary нижче.
  * resetKeys=[pathname] — щоб зловлена один раз помилка не ховала компонент назавжди.
  */
-// Зимові прикраси — окремим чанком, лише коли тема активна.
-const WinterLayer = lazy(() => import("./components/winter/WinterLayer"));
+// Зимова тема (вмикається в адмінці) — сніг окремим чанком, лише коли тема активна.
+const Snow = lazy(() => import("./v2/winter/Snow"));
 
 const GlobalChrome = () => {
   const { pathname } = useLocation();
-  const { active: winter } = useWinterTheme();
-  const home = pathname === "/";
+  const zyma = useZyma();
   return (
     <>
+      {zyma && !pathname.startsWith("/admin") && (
+        <ErrorBoundary fallback={null}><Suspense fallback={null}><Snow /></Suspense></ErrorBoundary>
+      )}
       {!pathname.startsWith("/admin") && (
         <ErrorBoundary fallback={null} resetKeys={[pathname]}><MobileDock /></ErrorBoundary>
       )}
       <ErrorBoundary fallback={null} resetKeys={[pathname]}><EasterEgg /></ErrorBoundary>
-      {!home && winter && (
-        <ErrorBoundary fallback={null}><Suspense fallback={null}><WinterLayer /></Suspense></ErrorBoundary>
-      )}
     </>
   );
 };
