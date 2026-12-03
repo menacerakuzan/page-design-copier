@@ -6,7 +6,7 @@ import { Img } from "@/components/Img";
 import { useDialogA11y } from "@/hooks/useDialogA11y";
 import { useLang } from "@/lib/langContext";
 
-export type LightboxImage = { url: string; title?: string };
+export type LightboxImage = { url: string; title?: string; video?: boolean; poster?: string };
 
 /**
  * Повноекранний перегляд фото галереї — клік по картці відкриває оригінал
@@ -87,12 +87,23 @@ export const GalleryLightbox = ({
                 onClick={(e) => e.stopPropagation()}
                 className="relative max-h-[88vh] max-w-[92vw] cursor-default"
               >
-                <Img
-                  w={1400}
-                  src={current.url}
-                  alt={current.title ?? ""}
-                  className="max-h-[88vh] max-w-[92vw] rounded-[24px] object-contain shadow-2xl"
-                />
+                {current.video ? (
+                  <video
+                    src={current.url}
+                    poster={current.poster}
+                    controls
+                    autoPlay
+                    playsInline
+                    className="max-h-[88vh] max-w-[92vw] rounded-[24px] bg-black shadow-2xl"
+                  />
+                ) : (
+                  <Img
+                    w={1400}
+                    src={current.url}
+                    alt={current.title ?? ""}
+                    className="max-h-[88vh] max-w-[92vw] rounded-[24px] object-contain shadow-2xl"
+                  />
+                )}
                 {current.title && (
                   <p className="mt-3 text-center text-[14px] text-white/70 font-odesa-regular">{current.title}</p>
                 )}

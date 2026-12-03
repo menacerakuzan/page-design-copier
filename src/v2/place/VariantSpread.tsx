@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, Calendar, Globe, Images, MapPin, Ticket } from "lucide-react";
+import { ArrowUpRight, Calendar, Globe, Images, MapPin, Play, Ticket } from "lucide-react";
 import { Img } from "@/components/Img";
 import { HeroBackgroundVideo } from "@/components/HeroBackgroundVideo";
 import { useV2 } from "@/v2/i18n";
@@ -280,7 +280,19 @@ function GalleryStrip({ data, open }: { data: PlacePageData; open: (i: number) =
         {data.photos.map((p, i) => (
           <li key={p.url} className="w-[78vw] shrink-0 snap-start sm:w-[440px]">
             <button type="button" onClick={() => open(i)} className="group block w-full overflow-hidden rounded-[18px] bg-o-sea/10" aria-label={`${t("allPhotos")}: ${i + 1}`}>
-              <Img src={p.url} w={900} alt={p.title ?? ""} className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
+              {p.video ? (
+                // #t=0.1 — щоб без обкладинки браузер показав перший кадр, а не чорний прямокутник
+                <span className="relative block">
+                  <video src={`${p.url}#t=0.1`} poster={p.poster} muted playsInline preload="metadata" className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
+                  <span className="absolute inset-0 flex items-center justify-center">
+                    <span className="flex h-14 w-14 items-center justify-center rounded-full bg-black/45 text-white transition-colors group-hover:bg-o-wine">
+                      <Play className="ml-0.5 h-6 w-6 fill-current" aria-hidden="true" />
+                    </span>
+                  </span>
+                </span>
+              ) : (
+                <Img src={p.url} w={900} alt={p.title ?? ""} className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
+              )}
             </button>
           </li>
         ))}

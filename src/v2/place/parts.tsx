@@ -387,7 +387,7 @@ export function PlaceReel({ data, className = "w-[220px]" }: { data: PlacePageDa
 /** Перегляд фото на весь екран: open(i) відкриває, node — сам переглядач. */
 export function useLightbox(photos: Photo[]) {
   const [index, setIndex] = useState<number | null>(null);
-  const images = useMemo(() => photos.map((p) => ({ url: p.url, title: p.title })), [photos]);
+  const images = useMemo(() => photos.map((p) => ({ url: p.url, title: p.title, video: p.video, poster: p.poster })), [photos]);
   return {
     open: (i: number) => setIndex(i),
     node: <GalleryLightbox images={images} index={index} onClose={() => setIndex(null)} onNavigate={setIndex} />,

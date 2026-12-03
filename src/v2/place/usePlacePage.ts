@@ -16,7 +16,8 @@ import type { Place } from "@/v2/district/useDistrictPage";
 
 /** Місце поруч — з відстанню, км (якщо в обох є координати). */
 export type NearPlace = Place & { km?: number };
-export type Photo = { url: string; title?: string };
+/** Елемент галереї: фото або відео (video — тоді url веде на відеофайл, poster — необов'язкова обкладинка). */
+export type Photo = { url: string; title?: string; video?: boolean; poster?: string };
 
 /** Повні ряди по 4: до 8 місць; якщо їх 5–7 — лише 4 (без «хвоста» в другому ряду). */
 const fullRows = <T,>(list: T[]) => (list.length < 4 ? list : list.slice(0, Math.min(8, list.length - (list.length % 4))));
@@ -51,14 +52,19 @@ export function usePlacePage(type: TourismObjectType, slug: string | undefined) 
     return [...cfg.sections].filter((s) => s.visible).sort((a, b) => a.sortOrder - b.sortOrder);
   }, [config, o, type]);
 
-  /** Головне фото + галерея (без відео й повторів). */
+  /** Головне фото + галерея: фото й відео з адмінки, без повторів. */
   const photos = useMemo<Photo[]>(() => {
     if (!o) return [];
     const list: Photo[] = o.imageUrl ? [{ url: o.imageUrl }] : [];
     const gallery = (cards ?? [])
-      .filter((c) => c.pageKey === `${type}-${o.id}` && c.sectionKey?.startsWith("gallery-") && c.imageUrl && !c.payload?.videoUrl)
+      .filter((c) => c.pageKey === `${type}-${o.id}` && c.sectionKey?.startsWith("gallery-") && (c.imageUrl || c.payload?.videoUrl))
       .sort((a, b) => a.sortOrder - b.sortOrder);
-    for (const c of gallery) if (!list.some((p) => p.url === c.imageUrl)) list.push({ url: c.imageUrl!, title: c.title || undefined });
+    for (const c of gallery) {
+      const video = typeof c.payload?.videoUrl === "string" && c.payload.videoUrl ? c.payload.videoUrl : "";
+      const url = video || c.imageUrl!;
+      if (list.some((p) => p.url === url)) continue;
+      list.push(video ? { url, video: true, poster: c.imageUrl || undefined, title: c.title || undefined } : { url, title: c.title || undefined });
+    }
     return list;
   }, [cards, o, type]);
 
