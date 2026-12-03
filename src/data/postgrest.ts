@@ -1,6 +1,9 @@
 import { env, API_URL } from "@/env";
 import { getAdminToken } from "@/lib/adminAuth";
 
+/** Подія на window після кожного успішного запису в БД. */
+export const DATA_CHANGED_EVENT = "tourism:data-changed";
+
 /**
  * Minimal typed PostgREST client over `fetch` — a hand-written replacement for
  * `@supabase/supabase-js`, which the project only ever used as a query builder.
@@ -146,6 +149,12 @@ class QueryBuilder<TRow = PostgrestRow, TData = TRow[]> implements PromiseLike<P
         /* non-JSON error body */
       }
       return { data: null, error };
+    }
+
+    // Збережено в БД (адмінка) — хай сайт у цій вкладці забуде кешовані дані,
+    // інакше нові фото/тексти видно лише після перезавантаження (див. App.tsx).
+    if (this.method !== "GET" && typeof window !== "undefined" && getAdminToken()) {
+      window.dispatchEvent(new Event(DATA_CHANGED_EVENT));
     }
 
     let json: unknown = null;

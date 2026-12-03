@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Img } from "@/components/Img";
@@ -12,6 +13,12 @@ export type LightboxImage = { url: string; title?: string };
  * на весь екран з плавною анімацією (масштаб + fade), заокругленими краями
  * та стрілками гортання, якщо фото в галереї декілька. Той самий стиль, що
  * й у вже наявного оверлею для reel-фото на сторінці об'єкта.
+ *
+ * Рендериться порталом у <body>: сторінки v2 кладуть контент у <main class="isolate">,
+ * і без порталу z-[91] діяв лише всередині main — фіксована шапка (z-50) лежала
+ * поверх лайтбокса й перехоплювала кліки по хрестику.
+ * Анімуються лише opacity/transform (без backdrop-blur на весь екран — він
+ * перемальовував усю сторінку щокадру й давав ривки).
  */
 export const GalleryLightbox = ({
   images,
@@ -44,7 +51,8 @@ export const GalleryLightbox = ({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, index, images.length, hasMultiple, onNavigate]);
 
-  return (
+  if (typeof document === "undefined") return null;
+  return createPortal(
     <AnimatePresence>
       {open && current && (
         <>
@@ -52,22 +60,22 @@ export const GalleryLightbox = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
             onClick={onClose}
             aria-hidden="true"
-            className="fixed inset-0 z-[90] cursor-zoom-out bg-black/85 backdrop-blur-sm"
+            className="fixed inset-0 z-[90] cursor-zoom-out bg-black/90 will-change-[opacity]"
           />
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
+            initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.92 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, scale: 0.96 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             onClick={onClose}
             ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label={current.title ? `${t("viewPhoto")}: ${current.title}` : t("viewPhoto")}
-            className="fixed inset-0 z-[91] flex items-center justify-center p-4 cursor-zoom-out md:p-10"
+            className="fixed inset-0 z-[91] flex items-center justify-center p-4 cursor-zoom-out will-change-transform md:p-10"
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
@@ -93,9 +101,9 @@ export const GalleryLightbox = ({
 
             <button
               type="button"
-              onClick={onClose}
+              onClick={(e) => { e.stopPropagation(); onClose(); }}
               aria-label={t("close")}
-              className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm transition hover:bg-white/30"
+              className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/30 md:right-5 md:top-5"
             >
               <X className="h-5 w-5" />
             </button>
@@ -106,7 +114,7 @@ export const GalleryLightbox = ({
                   type="button"
                   onClick={(e) => { e.stopPropagation(); onNavigate(((index as number) - 1 + images.length) % images.length); }}
                   aria-label={t("prevPhoto")}
-                  className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm transition hover:bg-white/30 md:left-6"
+                  className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/30 md:left-6"
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
@@ -114,11 +122,11 @@ export const GalleryLightbox = ({
                   type="button"
                   onClick={(e) => { e.stopPropagation(); onNavigate(((index as number) + 1) % images.length); }}
                   aria-label={t("nextPhoto")}
-                  className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm transition hover:bg-white/30 md:right-6"
+                  className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/30 md:right-6"
                 >
                   <ChevronRight className="h-5 w-5" />
                 </button>
-                <span className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-white/15 px-3 py-1 text-[12px] text-white backdrop-blur-sm">
+                <span className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-white/15 px-3 py-1 text-[12px] text-white">
                   {(index as number) + 1} / {images.length}
                 </span>
               </>
@@ -126,7 +134,8 @@ export const GalleryLightbox = ({
           </motion.div>
         </>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 };
 

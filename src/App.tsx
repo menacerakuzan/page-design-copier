@@ -1,3 +1,4 @@
+import { DATA_CHANGED_EVENT } from "@/data/postgrest";
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
@@ -141,6 +142,18 @@ const GlobalChrome = () => {
 };
 
 const App = () => {
+  // Після збереження в адмінці скидаємо кеш сторінок сайту: refetchOnMount вимкнено,
+  // тож без цього стара версія (без щойно доданих фото) жила до перезавантаження.
+  // Видимі запити оновлюються одразу, решта — заново при наступному відкритті.
+  useEffect(() => {
+    const onChanged = () => {
+      void queryClient.invalidateQueries({ refetchType: "active" });
+      queryClient.removeQueries({ type: "inactive" });
+    };
+    window.addEventListener(DATA_CHANGED_EVENT, onChanged);
+    return () => window.removeEventListener(DATA_CHANGED_EVENT, onChanged);
+  }, []);
+
   // Warm the caches used by the landing/detail pages once, on mount.
   useEffect(() => {
     void queryClient.prefetchQuery({
