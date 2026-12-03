@@ -372,12 +372,24 @@ export function PlaceAudio({ data, className = "" }: { data: PlacePageData; clas
   );
 }
 
+/** Рілс: на сторінці — превʼю з емблемою, клік відкриває його на весь екран (як фото галереї). */
+export function useReelLightbox(src: string | undefined, poster?: string) {
+  const [open, setOpen] = useState(false);
+  const images = useMemo(() => (src ? [{ url: src, video: true, poster }] : []), [src, poster]);
+  return {
+    open: () => setOpen(true),
+    node: <GalleryLightbox images={images} index={open && src ? 0 : null} onClose={() => setOpen(false)} onNavigate={() => {}} />,
+  };
+}
+
 export function PlaceReel({ data, className = "w-[220px]" }: { data: PlacePageData; className?: string }) {
   const [muted, setMuted] = useState(true);
+  const lb = useReelLightbox(data.o?.reelUrl, data.o?.reelImageUrl);
   if (!data.o?.reelUrl) return null;
   return (
     <div className={`relative aspect-[9/16] shrink-0 overflow-hidden rounded-[20px] bg-o-deep shadow-[0_24px_40px_-24px_rgba(0,10,30,0.7)] ${className}`}>
-      <ReelVideo src={data.o.reelUrl} muted={muted} onToggleMute={() => setMuted((m) => !m)} emblemSize={120} />
+      <ReelVideo src={data.o.reelUrl} muted={muted} onToggleMute={() => setMuted((m) => !m)} onOpen={lb.open} emblemSize={120} />
+      {lb.node}
     </div>
   );
 }

@@ -17,6 +17,7 @@ export function ReelVideo({
   muted,
   onToggleMute,
   onExpand,
+  onOpen,
   emblemSize = 200,
   className = "",
 }: {
@@ -25,6 +26,8 @@ export function ReelVideo({
   onToggleMute: () => void;
   /** Якщо задано — показує додаткову кнопку "На весь екран". */
   onExpand?: () => void;
+  /** Якщо задано — клік по відео відкриває його (напр. на весь екран) замість програвання на місці. */
+  onOpen?: () => void;
   emblemSize?: number;
   className?: string;
 }) {
@@ -35,10 +38,15 @@ export function ReelVideo({
   const togglePlay = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
     const v = videoRef.current;
+    if (onOpen) {
+      v?.pause();
+      onOpen();
+      return;
+    }
     if (!v) return;
     if (v.paused) void v.play();
     else v.pause();
-  }, []);
+  }, [onOpen]);
 
   const handleToggleMute = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();

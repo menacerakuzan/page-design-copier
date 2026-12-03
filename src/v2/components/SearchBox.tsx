@@ -9,7 +9,17 @@ import { isEventArchived, kyivToday } from "@/lib/eventArchive";
 import { objectDetailPath } from "@/lib/entityLinks";
 import { useV2 } from "@/v2/i18n";
 
-type Item = { label: string; sub: string; href: string; kind: "district" | "city" | "place" | "event" | "route" };
+type Item = {
+  label: string;
+  sub: string;
+  href: string;
+  kind: "district" | "city" | "place" | "event" | "route";
+  /** Інша мовна назва — щоб «Odesa» знаходилось і в українській версії. */
+  alt?: string;
+};
+
+/** Регістр і різні апострофи (’ ' ʼ `) — до одного вигляду. */
+const fold = (s: string) => s.toLowerCase().replace(/[’'ʼ`]/g, "'").replace(/\s+/g, " ").trim();
 
 const ICONS = { district: Map, city: MapPin, place: Landmark, event: Ticket, route: RouteIcon };
 
@@ -48,28 +58,41 @@ export function SearchBox({ variant = "hero", autoFocus = false, onNavigate, onC
     const district = (id: string) => snap.districts.find((d) => d.id === id);
     const city = (id: string | null) => (id ? snap.cities.find((c) => c.id === id) : undefined);
     return [
-      ...snap.districts.map((d) => ({ label: tl(d.name, d.nameEn), sub: lang === "en" ? "District" : "Район", href: `/raion/${d.slug}`, kind: "district" as const })),
-      ...snap.cities.map((c) => ({ label: tl(c.name, c.nameEn), sub: tl(district(c.districtId)?.name, district(c.districtId)?.nameEn), href: `/napryamky/${c.slug}`, kind: "city" as const })),
+      ...snap.districts.map((d) => ({ label: tl(d.name, d.nameEn), alt: lang === "en" ? d.name : d.nameEn, sub: lang === "en" ? "District" : "Район", href: `/raion/${d.slug}`, kind: "district" as const })),
+      ...snap.cities.map((c) => ({ label: tl(c.name, c.nameEn), alt: lang === "en" ? c.name : c.nameEn, sub: tl(district(c.districtId)?.name, district(c.districtId)?.nameEn), href: `/napryamky/${c.slug}`, kind: "city" as const })),
       ...snap.objects
         .filter((o) => o.published && (o.type !== "event" || !isEventArchived(o, today)))
         .map((o) => ({
           label: tl(o.name, o.nameEn),
+          alt: lang === "en" ? o.name : o.nameEn,
           sub: tl(city(o.cityId)?.name, city(o.cityId)?.nameEn) || tl(district(o.districtId)?.name, district(o.districtId)?.nameEn),
           href: objectDetailPath(o.type, o.slug),
           kind: o.type === "event" ? ("event" as const) : ("place" as const),
         })),
-      ...(routes ?? []).map((r) => ({ label: tl(r.name, r.nameEn), sub: lang === "en" ? "Route" : "Маршрут", href: `/marshruty/${r.id}`, kind: "route" as const })),
+      ...(routes ?? []).map((r) => ({ label: tl(r.name, r.nameEn), alt: lang === "en" ? r.name : r.nameEn, sub: lang === "en" ? "Route" : "Маршрут", href: `/marshruty/${r.id}`, kind: "route" as const })),
     ];
   }, [snap, routes, lang, tl]);
 
-  const query = q.trim().toLowerCase();
+  const query = fold(q);
+  // Кожне слово запиту має знайтись у назві або в підписі (місто/район):
+  // «церква ізмаїл» знаходить церкву в Ізмаїлі. Однакові назви в різних містах
+  // не склеюються — їх розрізняє підпис. Вище — ті, що починаються із запиту.
   const matches = useMemo(() => {
     if (query.length < 2) return [];
+    const words = query.split(" ");
     const seen = new Set<string>();
     return items
-      .filter((i) => i.label.toLowerCase().includes(query))
-      .sort((a, b) => Number(!a.label.toLowerCase().startsWith(query)) - Number(!b.label.toLowerCase().startsWith(query)))
-      .filter((i) => (seen.has(i.label) ? false : (seen.add(i.label), true)))
+      .map((i) => {
+        const label = fold(i.label);
+        const hay = `${label} ${fold(i.alt ?? "")} ${fold(i.sub)}`;
+        if (!words.every((w) => hay.includes(w))) return null;
+        const rank = label.startsWith(query) ? 0 : label.includes(query) ? 1 : words.every((w) => label.includes(w)) ? 2 : 3;
+        return { i, rank };
+      })
+      .filter((x): x is { i: Item; rank: number } => x !== null)
+      .sort((a, b) => a.rank - b.rank)
+      .map((x) => x.i)
+      .filter((i) => (seen.has(i.href) ? false : (seen.add(i.href), true)))
       .slice(0, 6);
   }, [items, query]);
 

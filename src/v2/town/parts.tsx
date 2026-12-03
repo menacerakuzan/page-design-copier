@@ -9,6 +9,7 @@ import { PlaceTile } from "@/v2/components/PlaceTile";
 import { GridToggle, gridColsClass, useGridCols } from "@/v2/components/GridToggle";
 import { AudioGuidePlayer } from "@/components/AudioGuidePlayer";
 import { ReelVideo } from "@/components/ReelVideo";
+import { useReelLightbox } from "@/v2/place/parts";
 import { objectDetailPath } from "@/lib/entityLinks";
 import type { WeatherData } from "@/hooks/useWeather";
 import { plain, useV2 } from "@/v2/i18n";
@@ -184,10 +185,12 @@ export function TownAudio({ data, className = "" }: { data: TownPageData; classN
 /** Вертикальне відео-«рілс» пункту (якщо є). */
 export function TownReel({ data, className = "w-[220px]" }: { data: TownPageData; className?: string }) {
   const [muted, setMuted] = useState(true);
+  const lb = useReelLightbox(data.c?.reelUrl);
   if (!data.c?.reelUrl) return null;
   return (
     <div className={`relative aspect-[9/16] overflow-hidden rounded-[20px] bg-o-deep shadow-[0_24px_40px_-24px_rgba(0,10,30,0.7)] ${className}`}>
-      <ReelVideo src={data.c.reelUrl} muted={muted} onToggleMute={() => setMuted((m) => !m)} emblemSize={120} />
+      <ReelVideo src={data.c.reelUrl} muted={muted} onToggleMute={() => setMuted((m) => !m)} onOpen={lb.open} emblemSize={120} />
+      {lb.node}
     </div>
   );
 }
