@@ -13,6 +13,7 @@ import { config, assertConfig } from "./config.mjs";
 import { getCatalog } from "./catalog.mjs";
 import { buildSystemPrompt } from "./prompt.mjs";
 import { buildToolDefs, runTool } from "./tools.mjs";
+import { registerTranslateRoute } from "./translate.mjs";
 
 assertConfig();
 
@@ -138,6 +139,9 @@ app.post("/api/assistant", async (req, res) => {
     }
   }
 });
+
+// Переклад полів з адмінки (лише для адміністраторів) — див. translate.mjs.
+registerTranslateRoute(app, openai);
 
 app.listen(config.port, () => {
   // eslint-disable-next-line no-console

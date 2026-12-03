@@ -105,7 +105,7 @@ export function Header({
   /** Сторінка починається з темного хіро на весь екран — шапка лягає поверх нього. */
   overHero?: boolean;
 }) {
-  const { t } = useV2();
+  const { t, lang } = useV2();
   const { count } = useBasket();
   const [scrolled, setScrolled] = useState(false);
   const [past, setPast] = useState(!revealAfterHero);
@@ -190,7 +190,7 @@ export function Header({
         >
           <Logo />
 
-          <nav aria-label="Основна навігація" className="hidden lg:block">
+          <nav aria-label={lang === "en" ? "Main navigation" : "Основна навігація"} className="hidden lg:block">
             <ul className="flex items-center gap-1">
               {NAV.map((n) => (
                 <li key={n.to}>

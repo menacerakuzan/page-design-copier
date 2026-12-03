@@ -137,7 +137,7 @@ function useOverscrollColor(footer: React.RefObject<HTMLElement>) {
 }
 
 export function Footer() {
-  const { t } = useV2();
+  const { t, lang } = useV2();
   const reduce = useReducedMotion();
   const footerRef = useRef<HTMLElement>(null);
   useOverscrollColor(footerRef);
@@ -230,7 +230,7 @@ export function Footer() {
           </div>
 
           <div className="mt-3 flex flex-col gap-1.5 border-t border-o-sand/15 pt-4 text-[12px] text-o-sand/60 sm:flex-row sm:justify-between">
-            <span>© {new Date().getFullYear()} Одеська область</span>
+            <span>© {new Date().getFullYear()} {lang === "en" ? "Odesa Oblast" : "Одеська область"}</span>
             {/* ПК: праворуч — «Нагору» (на телефоні є док, а рядок там у стовпчик) */}
             <button
               type="button"

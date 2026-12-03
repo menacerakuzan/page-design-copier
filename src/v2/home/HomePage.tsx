@@ -20,7 +20,7 @@ import { Toolkit } from "./Toolkit";
 export default function HomePage() {
   const { t, lang } = useV2();
   useSeo({
-    title: "Одещина",
+    title: lang === "en" ? "Odesa Region" : "Одещина",
     description:
       lang === "en"
         ? "Explore Odesa Region — districts, places, routes and what's on, plus an AI travel guide."
