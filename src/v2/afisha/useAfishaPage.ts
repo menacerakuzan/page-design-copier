@@ -26,7 +26,7 @@ const weekday = (iso: string) => new Date(`${iso}T12:00:00Z`).getUTCDay();
  * ?city=<назва>, ?arkhiv.
  */
 export function useAfishaPage() {
-  const { tl } = useV2();
+  const { tl, lang } = useV2();
   const { data: snap, isLoading } = useHierarchySnapshot();
   const [params, setParams] = useSearchParams();
   const today = kyivToday();
@@ -36,7 +36,7 @@ export function useAfishaPage() {
     const cities = new Map((snap?.cities ?? []).map((c) => [c.id, tl(c.name, c.nameEn)]));
     const byName = new Map(events.map((o) => [norm(o.name), o]));
 
-    const days = upcomingShows(events, DAYS);
+    const days = upcomingShows(events, DAYS, lang);
     const shows: TicketShow[] = days.flatMap((d) =>
       d.shows.map((s) => {
         const o = byName.get(norm(s.venue));
@@ -62,7 +62,7 @@ export function useAfishaPage() {
       other,
       archive,
     };
-  }, [snap, tl, today]);
+  }, [snap, tl, today, lang]);
 
   const date = params.get("date");
   const city = params.get("city");

@@ -3,6 +3,19 @@ import { parseRepertoire } from "@/lib/repertoire";
 import { isEventArchived, kyivToday } from "@/lib/eventArchive";
 import { objectDetailPath } from "@/lib/entityLinks";
 
+/**
+ * Рядки репертуару мовою сторінки: в англійській версії назви вистав беремо з
+ * repertoireEn — рядок у рядок. Якщо кількість рядків не збігається (переклад
+ * застарів), лишаємо український, щоб не переплутати вистави.
+ */
+export function repertoireRows(o: Pick<TourismObject, "repertoire" | "repertoireEn">, lang: string) {
+  const rows = parseRepertoire(o.repertoire ?? "");
+  if (lang !== "en" || !o.repertoireEn?.trim()) return rows;
+  const en = parseRepertoire(o.repertoireEn);
+  if (en.length !== rows.length) return rows;
+  return rows.map((r, i) => ({ ...r, title: en[i].title || r.title }));
+}
+
 export type Show = {
   key: string;
   iso: string; // YYYY-MM-DD
@@ -36,7 +49,7 @@ function toIso(date: string, today: string): string | null {
 }
 
 /** Вистави з репертуарів усіх актуальних подій, згруповані за датою (сьогодні + days−1). */
-export function upcomingShows(objects: TourismObject[], days = 7): { iso: string; shows: Show[] }[] {
+export function upcomingShows(objects: TourismObject[], days = 7, lang = "uk"): { iso: string; shows: Show[] }[] {
   const today = kyivToday();
   const dates = Array.from({ length: days }, (_, i) => {
     const d = new Date(`${today}T12:00:00Z`);
@@ -51,7 +64,7 @@ export function upcomingShows(objects: TourismObject[], days = 7): { iso: string
 
   for (const o of objects) {
     if (o.type !== "event" || !o.published || !o.repertoire?.trim() || isEventArchived(o, today)) continue;
-    for (const row of parseRepertoire(o.repertoire)) {
+    for (const row of repertoireRows(o, lang)) {
       const iso = row.date ? toIso(row.date, today) : null;
       if (!iso || !byDate.has(iso)) continue;
       if (iso === today && row.time && hm(row.time) < nowHm) continue;

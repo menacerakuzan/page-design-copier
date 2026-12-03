@@ -104,6 +104,7 @@ const mapDbObject = (row: any): TourismObject => ({
   reelImageUrl: row.reel_image_url ?? undefined,
   venueId: row.venue_id ?? undefined,
   repertoire: row.repertoire ?? undefined,
+  repertoireEn: row.repertoire_en ?? undefined,
   heroFontSize: row.hero_font_size ?? undefined,
   audioUrl: row.audio_url ?? undefined,
   audioUrlEn: row.audio_url_en ?? undefined,
@@ -120,6 +121,7 @@ const mapDbDistrict = (row: any): District => ({
   description: row.description ?? undefined,
   descriptionEn: row.description_en ?? undefined,
   detailedInfo: row.detailed_info ?? undefined,
+  detailedInfoEn: row.detailed_info_en ?? undefined,
   imageUrl: row.image_url ?? undefined,
   videoUrl: row.video_url ?? undefined,
   reelUrl: row.reel_url ?? undefined,
@@ -140,6 +142,7 @@ const mapDbCity = (row: any): City => ({
   description: row.description ?? undefined,
   descriptionEn: row.description_en ?? undefined,
   detailedInfo: row.detailed_info ?? undefined,
+  detailedInfoEn: row.detailed_info_en ?? undefined,
   imageUrl: row.image_url ?? undefined,
   videoUrl: row.video_url ?? undefined,
   reelUrl: row.reel_url ?? undefined,
@@ -148,6 +151,13 @@ const mapDbCity = (row: any): City => ({
   audioUrl: row.audio_url ?? undefined,
   audioUrlEn: row.audio_url_en ?? undefined,
 });
+
+/**
+ * Колонки з міграції 20261203 (detailed_info_en міст/районів, repertoire_en) пишемо
+ * лише коли є значення: на базі без міграції запис невідомої колонки ламав би
+ * збереження, а так усе працює і до, і після неї.
+ */
+const optionalCol = (col: string, value: string | undefined) => (value ? { [col]: value } : {});
 
 const toDbObject = (obj: TourismObject) => ({
   id: obj.id,
@@ -186,6 +196,7 @@ const toDbObject = (obj: TourismObject) => ({
   reel_image_url: obj.reelImageUrl ?? null,
   venue_id: obj.venueId ?? null,
   repertoire: obj.repertoire ?? null,
+  ...optionalCol("repertoire_en", obj.repertoireEn),
   hero_font_size: obj.heroFontSize ?? null,
   audio_url: obj.audioUrl ?? null,
   audio_url_en: obj.audioUrlEn ?? null,
@@ -330,10 +341,14 @@ const detailsTable: Record<DetailsKind, string> = { object: tableNames.objects, 
  * запит ішов паралельно зі знімком, а не після нього.
  */
 export async function loadDetails(kind: DetailsKind, slug: string, type?: string): Promise<({ id: string } & Details) | null> {
-  const cols = kind === "object" ? "id,detailed_info,detailed_info_en" : "id,detailed_info";
-  let q = db.from(detailsTable[kind]).select(cols).eq("slug", slug);
-  if (type) q = q.eq("type", type);
-  const { data, error } = await q.limit(1);
+  const run = (cols: string) => {
+    let q = db.from(detailsTable[kind]).select(cols).eq("slug", slug);
+    if (type) q = q.eq("type", type);
+    return q.limit(1);
+  };
+  let { data, error } = await run("id,detailed_info,detailed_info_en");
+  // Міста/райони на базі без міграції 20261203 ще не мають detailed_info_en.
+  if (error && kind !== "object") ({ data, error } = await run("id,detailed_info"));
   if (error) throw error;
   const row = (data ?? [])[0] as { id: string; detailed_info?: string | null; detailed_info_en?: string | null } | undefined;
   if (!row) return null;
@@ -543,6 +558,7 @@ export async function insertDistrict(district: District) {
     name_en: district.nameEn ?? null,
     subtitle_en: district.subtitleEn ?? null,
     description_en: district.descriptionEn ?? null,
+    ...optionalCol("detailed_info_en", district.detailedInfoEn),
   };
   const { error } = await db.from(tableNames.districts).upsert(dbDistrict);
   if (error) throw error;
@@ -572,6 +588,7 @@ export async function upsertDistrict(district: District) {
     name_en: district.nameEn ?? null,
     subtitle_en: district.subtitleEn ?? null,
     description_en: district.descriptionEn ?? null,
+    ...optionalCol("detailed_info_en", district.detailedInfoEn),
     sort_order: district.sortOrder ?? 0,
     audio_url: district.audioUrl ?? null,
     audio_url_en: district.audioUrlEn ?? null,
@@ -621,6 +638,7 @@ export async function insertCity(city: City) {
     name_en: city.nameEn ?? null,
     subtitle_en: city.subtitleEn ?? null,
     description_en: city.descriptionEn ?? null,
+    ...optionalCol("detailed_info_en", city.detailedInfoEn),
   };
   const { error } = await db.from(tableNames.cities).upsert(dbCity);
   if (error) throw error;
@@ -652,6 +670,7 @@ export async function upsertCity(city: City) {
     name_en: city.nameEn ?? null,
     subtitle_en: city.subtitleEn ?? null,
     description_en: city.descriptionEn ?? null,
+    ...optionalCol("detailed_info_en", city.detailedInfoEn),
     audio_url: city.audioUrl ?? null,
     audio_url_en: city.audioUrlEn ?? null,
   };

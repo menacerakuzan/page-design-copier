@@ -7,7 +7,7 @@ import { upcomingShows } from "@/v2/lib/afisha";
 export function useAfisha() {
   const { t, tl, lang } = useV2();
   const { data: snap } = useHierarchySnapshot();
-  const days = useMemo(() => upcomingShows(snap?.objects ?? [], 7), [snap]);
+  const days = useMemo(() => upcomingShows(snap?.objects ?? [], 7, lang), [snap, lang]);
   const upcoming = useMemo(() => days.flatMap((d) => d.shows), [days]);
 
   const locale = lang === "en" ? "en-GB" : "uk-UA";

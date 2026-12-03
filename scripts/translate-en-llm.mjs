@@ -10,6 +10,7 @@
  *   node scripts/translate-en-llm.mjs --sample 5            # спроба на 5 об'єктах, без запису
  *   node scripts/translate-en-llm.mjs --backup              # зберегти поточні *_en у JSON
  *   node scripts/translate-en-llm.mjs --apply [--only tourism_objects]
+ *   node scripts/translate-en-llm.mjs --apply --new-fields   # лише поля з міграції 20261203
  *
  * Env: OPENAI_API_KEY (береться з .env.local основного проєкту, якщо не задано),
  *      TRANSLATE_MODEL (default gpt-5.5), DATABASE_URL.
@@ -43,14 +44,25 @@ if (!KEY) throw new Error("OPENAI_API_KEY не задано");
 const DB = process.env.DATABASE_URL;
 if (!DB) throw new Error("DATABASE_URL не задано (див. .env.local)");
 
+const NEW_FIELDS = args.includes("--new-fields");
+
 /** Таблиця → поля (українське → англійське = поле + "_en"). */
-const TABLES = {
+const ALL_TABLES = {
   tourism_objects: ["name", "subtitle", "description", "detailed_info", "address", "hours", "amenities"],
   cities: ["name", "subtitle", "description"],
   districts: ["name", "subtitle", "description"],
   routes: ["name", "description", "content"],
   content_cards: ["title", "subtitle"],
 };
+
+/** Поля з міграції 20261203 — для --new-fields (решту вже перекладено). */
+const MIGRATION_20261203 = {
+  tourism_objects: ["repertoire"],
+  cities: ["detailed_info"],
+  districts: ["detailed_info"],
+};
+
+const TABLES = NEW_FIELDS ? MIGRATION_20261203 : ALL_TABLES;
 
 const SYSTEM = `You translate content of the official tourism portal of Odesa Oblast, Ukraine (tourism.od.gov.ua) from Ukrainian into English.
 
@@ -64,6 +76,7 @@ Rules:
 - Churches and religious sites by dedication in English usage: Свято-Миколаївська церква → St. Nicholas Church; Свято-Покровський собор → Holy Protection (Pokrova) Cathedral; Свято-Успенський → Dormition; Свято-Преображенський → Transfiguration.
 - Well-known institutions: use their established English names (e.g. Odesa National Academic Opera and Ballet Theatre, Odesa Philharmonic).
 - Opening hours: "Mon–Fri 9:00–18:00", "daily", "closed on Mondays".
+- Repertoire / schedule lines like "01.10 – Title – 18:00": keep every line, its order, dates, times and dashes exactly; translate only the titles, using established English titles of well-known works (operas, ballets, plays, fairy tales).
 - Short fields (names, titles, addresses) stay short: no extra words, no quotes, no trailing period.
 - Output only the JSON object.`;
 

@@ -8,6 +8,7 @@ import { useSeo } from "@/hooks/useSeo";
 import { MAIN_CONTENT_ID } from "@/components/SkipLink";
 import { loadGuides, type Guide } from "@/lib/guidesRepository";
 import { useV2 } from "@/v2/i18n";
+import { translitUk } from "@/lib/translit";
 import { Header } from "@/v2/components/Header";
 import { Footer } from "@/v2/components/Footer";
 import { Reveal } from "@/v2/components/ui";
@@ -98,7 +99,8 @@ export default function GuidesPage() {
       (g) =>
         (!code || g.languages.some((l) => lang(l).code === code)) &&
         (!dstu || g.dstu) &&
-        (!needle || `${g.surname} ${g.firstName}`.toLowerCase().includes(needle)),
+        // Шукаємо і кирилицею, і латиницею (англійська версія показує імена транслітом)
+        (!needle || `${g.surname} ${g.firstName} ${translitUk(`${g.surname} ${g.firstName}`)}`.toLowerCase().includes(needle)),
     );
   }, [guides, code, dstu, q]);
 
@@ -276,10 +278,13 @@ const tone = (s: string) => [...s].reduce((n, c) => n + c.charCodeAt(0), 0) % TO
  * персональну сторінку гіда в реєстрі (якщо є).
  */
 function GuideCard({ g }: { g: Guide }) {
-  const { t } = useV2();
+  const { t, lang: ui } = useV2();
+  // Англійська версія — імена латиницею за паспортною транслітерацією (КМУ № 55)
+  const surname = ui === "en" ? translitUk(g.surname) : g.surname;
+  const firstName = ui === "en" ? translitUk(g.firstName) : g.firstName;
   const Comp = g.personalUrl ? "a" : "div";
   const link = g.personalUrl ? { href: g.personalUrl, target: "_blank", rel: "noreferrer" } : {};
-  const initials = `${g.surname[0] ?? ""}${g.firstName[0] ?? ""}`;
+  const initials = `${surname[0] ?? ""}${firstName[0] ?? ""}`;
   return (
     <Comp
       {...link}
@@ -297,8 +302,8 @@ function GuideCard({ g }: { g: Guide }) {
           )}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[16.5px] font-bold leading-tight transition-colors group-hover:text-o-wine">{g.surname}</span>
-          <span className="block truncate text-[14px] text-o-sea/65">{g.firstName}</span>
+          <span className="block truncate text-[16.5px] font-bold leading-tight transition-colors group-hover:text-o-wine">{surname}</span>
+          <span className="block truncate text-[14px] text-o-sea/65">{firstName}</span>
           {g.cert && <span className="mt-1 block truncate text-[11.5px] tabular-nums text-o-sea/40" title={t("gdNumber")}>№ {g.cert}</span>}
         </span>
       </span>

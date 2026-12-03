@@ -11,13 +11,12 @@ import { ReelVideo } from "@/components/ReelVideo";
 import { GalleryLightbox } from "@/components/GalleryLightbox";
 import { useBasket } from "@/lib/basketContext";
 import { objectDetailPath } from "@/lib/entityLinks";
-import { parseRepertoire } from "@/lib/repertoire";
 import { splitEventHtml } from "./eventText";
 import { kyivToday } from "@/lib/eventArchive";
 import { plain, useV2 } from "@/v2/i18n";
 import { EASE, Reveal } from "@/v2/components/ui";
 import { DISTRICT_SHAPES, shapeBox } from "@/v2/lib/districtShapes";
-import { upcomingShows } from "@/v2/lib/afisha";
+import { repertoireRows, upcomingShows } from "@/v2/lib/afisha";
 import { BlockHead, ExtraSection, RichText, RoutesCompact, typeName, useSectionTitle } from "@/v2/district/parts";
 import type { NearPlace, Photo, PlacePageData } from "./usePlacePage";
 
@@ -550,8 +549,8 @@ export function Repertoire({ data }: { data: PlacePageData }) {
   const today = kyivToday();
   const locale = lang === "en" ? "en-GB" : "uk-UA";
   const fmt = (iso: string, opt: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...opt, timeZone: "Europe/Kyiv" }).format(new Date(`${iso}T12:00:00Z`));
-  const upcoming = useMemo(() => upcomingShows([o], 62).flatMap((d) => d.shows), [o]);
-  const all = useMemo(() => (o.repertoire ? parseRepertoire(o.repertoire) : []), [o.repertoire]);
+  const upcoming = useMemo(() => upcomingShows([o], 62, lang).flatMap((d) => d.shows), [o, lang]);
+  const all = useMemo(() => (o.repertoire ? repertoireRows(o, lang) : []), [o, lang]);
   if (!o.repertoire?.trim() || (!upcoming.length && !all.length)) return null;
   const past = !upcoming.length;
   const rows = past
@@ -605,7 +604,7 @@ export function EventStrip({ data, className = "" }: { data: PlacePageData; clas
   const { t, lang } = useV2();
   const o = data.o!;
   const today = kyivToday();
-  const shows = useMemo(() => (o.type === "event" && o.repertoire ? upcomingShows([o], 62).flatMap((d) => d.shows) : []), [o]);
+  const shows = useMemo(() => (o.type === "event" && o.repertoire ? upcomingShows([o], 62, lang).flatMap((d) => d.shows) : []), [o, lang]);
   if (o.type !== "event") return null;
   const next = shows[0];
   const fmt = (iso: string) =>

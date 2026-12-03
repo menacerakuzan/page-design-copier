@@ -53,6 +53,7 @@ Rules:
 - Churches by dedication in English usage: Свято-Миколаївська церква → St. Nicholas Church; Свято-Покровський собор → Holy Protection (Pokrova) Cathedral; Свято-Успенський → Dormition; Свято-Преображенський → Transfiguration.
 - Well-known institutions: their established English names.
 - Opening hours: "Mon–Fri 9:00–18:00", "daily", "closed on Mondays".
+- Repertoire / schedule lines like "01.10 – Title – 18:00": keep every line, its order, dates, times and dashes exactly; translate only the titles, using established English titles of well-known works (operas, ballets, plays, fairy tales).
 - Short fields (names, titles, addresses) stay short: no extra words, no quotes, no trailing period.
 - Output only the JSON object.`;
 

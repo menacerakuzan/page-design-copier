@@ -140,7 +140,7 @@ export function TownText({ data, clamp, className = "", textClass = "text-[16.5p
   const { t, tl } = useV2();
   const [open, setOpen] = useState(false);
   const c = data.c!;
-  const more = withDetails ? c.detailedInfo : undefined;
+  const more = withDetails ? tl(c.detailedInfo, c.detailedInfoEn) : undefined;
   const clamped: React.CSSProperties | undefined =
     clamp && !open ? { display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: clamp, overflow: "hidden" } : undefined;
   return (

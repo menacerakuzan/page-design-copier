@@ -124,7 +124,7 @@ export function AboutText({ it, clamp, className = "", textClass = "text-[15.5px
 }) {
   const { t, tl } = useV2();
   const [open, setOpen] = useState(false);
-  const more = it.d.detailedInfo;
+  const more = tl(it.d.detailedInfo, it.d.detailedInfoEn);
   const clamped: React.CSSProperties | undefined =
     clamp && !open ? { display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: clamp, overflow: "hidden" } : undefined;
   return (

@@ -18,6 +18,7 @@ export type District = {
   description?: string;
   descriptionEn?: string;
   detailedInfo?: string;
+  detailedInfoEn?: string;
   imageUrl?: string;
   videoUrl?: string;
   reelUrl?: string;
@@ -41,6 +42,7 @@ export type City = {
   description?: string;
   descriptionEn?: string;
   detailedInfo?: string;
+  detailedInfoEn?: string;
   imageUrl?: string;
   videoUrl?: string;
   reelUrl?: string;
@@ -87,6 +89,8 @@ export type TourismObject = {
   reelImageUrl?: string;
   venueId?: string;
   repertoire?: string;
+  /** Репертуар англійською — ті самі рядки, назви вистав перекладені. */
+  repertoireEn?: string;
   heroFontSize?: string;
   audioUrl?: string;
   audioUrlEn?: string;
@@ -99,8 +103,8 @@ export type TourismObject = {
  * їх зі знімка (там їх немає). Див. loadPublicSnapshot в adminRepository.
  */
 export type PublicTourismObject = Omit<TourismObject, "detailedInfo" | "detailedInfoEn">;
-export type PublicCity = Omit<City, "detailedInfo">;
-export type PublicDistrict = Omit<District, "detailedInfo">;
+export type PublicCity = Omit<City, "detailedInfo" | "detailedInfoEn">;
+export type PublicDistrict = Omit<District, "detailedInfo" | "detailedInfoEn">;
 
 /** Повний опис, що довантажується окремо (useDetails). */
 export type Details = { detailedInfo?: string; detailedInfoEn?: string };

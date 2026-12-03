@@ -333,7 +333,7 @@ export function PlaceSpread({ data }: { data: PlacePageData }) {
 function EventInfo({ data, tickets, vertical = false }: { data: PlacePageData; tickets: string; vertical?: boolean }) {
   const { t, lang } = useV2();
   const o = data.o!;
-  const shows = useMemo(() => (o.repertoire ? upcomingShows([o], 62).flatMap((d) => d.shows) : []), [o]);
+  const shows = useMemo(() => (o.repertoire ? upcomingShows([o], 62, lang).flatMap((d) => d.shows) : []), [o, lang]);
   let host = "";
   try {
     host = tickets ? new URL(tickets).hostname.replace(/^www\./, "") : "";

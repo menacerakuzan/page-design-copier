@@ -40,7 +40,7 @@ type PlacePageType = TourismObjectType;
 type DistrictForm = {
   id: string; name: string; subtitle: string; description: string;
   detailedInfo: string; imageUrl: string; videoUrl: string; reelUrl: string; regionId: string;
-  nameEn: string; subtitleEn: string; descriptionEn: string;
+  nameEn: string; subtitleEn: string; descriptionEn: string; detailedInfoEn: string;
   audioUrl: string; audioUrlEn: string;
 };
 
@@ -48,7 +48,7 @@ type CityForm = {
   id: string; name: string; subtitle: string; description: string;
   detailedInfo: string; imageUrl: string; videoUrl: string; reelUrl: string; districtId: string;
   weatherCityName: string; settlementType: string;
-  nameEn: string; subtitleEn: string; descriptionEn: string;
+  nameEn: string; subtitleEn: string; descriptionEn: string; detailedInfoEn: string;
   audioUrl: string; audioUrlEn: string;
 };
 
@@ -61,14 +61,14 @@ type PlaceForm = {
   published: boolean; tourismTypes: string[];
   nameEn: string; subtitleEn: string; descriptionEn: string;
   detailedInfoEn: string; addressEn: string; hoursEn: string; amenitiesEn: string;
-  venueId: string; repertoire: string; archiveAfter: string;
+  venueId: string; repertoire: string; repertoireEn: string; archiveAfter: string;
   heroFontSize: string;
   audioUrl: string; audioUrlEn: string;
 };
 
-const emptyDistrict = (regionId: string): DistrictForm => ({ id: "", name: "", subtitle: "", description: "", detailedInfo: "", imageUrl: "", videoUrl: "", reelUrl: "", regionId, nameEn: "", subtitleEn: "", descriptionEn: "", audioUrl: "", audioUrlEn: "" });
-const emptyCity = (districtId: string): CityForm => ({ id: "", name: "", subtitle: "", description: "", detailedInfo: "", imageUrl: "", videoUrl: "", reelUrl: "", districtId, weatherCityName: "", settlementType: "місто", nameEn: "", subtitleEn: "", descriptionEn: "", audioUrl: "", audioUrlEn: "" });
-const emptyPlace = (cityId: string): PlaceForm => ({ id: "", slug: "", name: "", subtitle: "", description: "", detailedInfo: "", imageUrl: "", videoUrl: "", reelUrl: "", reelImageUrl: "", cityId, districtOnlyMode: false, type: "attraction", mapUrl: "", latitude: "", longitude: "", address: "", phone: "", website: "", eventDates: "", hours: "", amenities: "", published: true, tourismTypes: [], nameEn: "", subtitleEn: "", descriptionEn: "", detailedInfoEn: "", addressEn: "", hoursEn: "", amenitiesEn: "", venueId: "", repertoire: "", archiveAfter: "", heroFontSize: "", audioUrl: "", audioUrlEn: "" });
+const emptyDistrict = (regionId: string): DistrictForm => ({ id: "", name: "", subtitle: "", description: "", detailedInfo: "", imageUrl: "", videoUrl: "", reelUrl: "", regionId, nameEn: "", subtitleEn: "", descriptionEn: "", detailedInfoEn: "", audioUrl: "", audioUrlEn: "" });
+const emptyCity = (districtId: string): CityForm => ({ id: "", name: "", subtitle: "", description: "", detailedInfo: "", imageUrl: "", videoUrl: "", reelUrl: "", districtId, weatherCityName: "", settlementType: "місто", nameEn: "", subtitleEn: "", descriptionEn: "", detailedInfoEn: "", audioUrl: "", audioUrlEn: "" });
+const emptyPlace = (cityId: string): PlaceForm => ({ id: "", slug: "", name: "", subtitle: "", description: "", detailedInfo: "", imageUrl: "", videoUrl: "", reelUrl: "", reelImageUrl: "", cityId, districtOnlyMode: false, type: "attraction", mapUrl: "", latitude: "", longitude: "", address: "", phone: "", website: "", eventDates: "", hours: "", amenities: "", published: true, tourismTypes: [], nameEn: "", subtitleEn: "", descriptionEn: "", detailedInfoEn: "", addressEn: "", hoursEn: "", amenitiesEn: "", venueId: "", repertoire: "", repertoireEn: "", archiveAfter: "", heroFontSize: "", audioUrl: "", audioUrlEn: "" });
 
 
 const Admin = () => {
@@ -103,7 +103,9 @@ const Admin = () => {
     const fields: Record<string, string> = {};
     if (districtForm.name.trim()) fields.nameEn = districtForm.name;
     if (districtForm.subtitle.trim()) fields.subtitleEn = districtForm.subtitle;
-    if (districtForm.description.trim()) fields.descriptionEn = districtForm.description.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    // HTML не вирізаємо: переклад зберігає розмітку (абзаци, посилання)
+    if (districtForm.description.trim()) fields.descriptionEn = districtForm.description;
+    if (districtForm.detailedInfo.trim()) fields.detailedInfoEn = districtForm.detailedInfo;
     if (!Object.keys(fields).length) return;
     setDistrictTranslating(true);
     try {
@@ -121,7 +123,9 @@ const Admin = () => {
     const fields: Record<string, string> = {};
     if (cityForm.name.trim()) fields.nameEn = cityForm.name;
     if (cityForm.subtitle.trim()) fields.subtitleEn = cityForm.subtitle;
-    if (cityForm.description.trim()) fields.descriptionEn = cityForm.description.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    // HTML не вирізаємо: переклад зберігає розмітку (абзаци, посилання)
+    if (cityForm.description.trim()) fields.descriptionEn = cityForm.description;
+    if (cityForm.detailedInfo.trim()) fields.detailedInfoEn = cityForm.detailedInfo;
     if (!Object.keys(fields).length) return;
     setCityTranslating(true);
     try {
@@ -139,8 +143,10 @@ const Admin = () => {
     const fields: Record<string, string> = {};
     if (placeForm.name.trim()) fields.nameEn = placeForm.name;
     if (placeForm.subtitle.trim()) fields.subtitleEn = placeForm.subtitle;
-    if (placeForm.description.trim()) fields.descriptionEn = placeForm.description.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-    if (placeForm.detailedInfo.trim()) fields.detailedInfoEn = placeForm.detailedInfo.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    // HTML не вирізаємо: переклад зберігає розмітку (абзаци, посилання)
+    if (placeForm.description.trim()) fields.descriptionEn = placeForm.description;
+    if (placeForm.detailedInfo.trim()) fields.detailedInfoEn = placeForm.detailedInfo;
+    if (placeForm.repertoire.trim()) fields.repertoireEn = placeForm.repertoire;
     if (placeForm.address.trim()) fields.addressEn = placeForm.address;
     if (placeForm.hours.trim()) fields.hoursEn = placeForm.hours;
     if (placeForm.amenities.trim()) fields.amenitiesEn = placeForm.amenities;
@@ -193,6 +199,7 @@ const Admin = () => {
         nameEn: districtForm.nameEn || undefined,
         subtitleEn: districtForm.subtitleEn || undefined,
         descriptionEn: districtForm.descriptionEn || undefined,
+        detailedInfoEn: districtForm.detailedInfoEn || undefined,
         audioUrl: districtForm.audioUrl || undefined,
         audioUrlEn: districtForm.audioUrlEn || undefined,
       };
@@ -209,7 +216,7 @@ const Admin = () => {
 
   const editDistrict = (d: District) => {
     setEditingDistrictId(d.id);
-    setDistrictForm({ id: d.id, name: d.name, subtitle: d.subtitle ?? "", description: d.description ?? "", detailedInfo: d.detailedInfo ?? "", imageUrl: d.imageUrl ?? "", videoUrl: d.videoUrl ?? "", reelUrl: d.reelUrl ?? "", regionId: d.regionId, nameEn: d.nameEn ?? "", subtitleEn: d.subtitleEn ?? "", descriptionEn: d.descriptionEn ?? "", audioUrl: d.audioUrl ?? "", audioUrlEn: d.audioUrlEn ?? "" });
+    setDistrictForm({ id: d.id, name: d.name, subtitle: d.subtitle ?? "", description: d.description ?? "", detailedInfo: d.detailedInfo ?? "", imageUrl: d.imageUrl ?? "", videoUrl: d.videoUrl ?? "", reelUrl: d.reelUrl ?? "", regionId: d.regionId, nameEn: d.nameEn ?? "", subtitleEn: d.subtitleEn ?? "", descriptionEn: d.descriptionEn ?? "", detailedInfoEn: d.detailedInfoEn ?? "", audioUrl: d.audioUrl ?? "", audioUrlEn: d.audioUrlEn ?? "" });
   };
 
   const handleDeleteDistrict = async (id: string) => {
@@ -248,6 +255,7 @@ const Admin = () => {
         nameEn: cityForm.nameEn || undefined,
         subtitleEn: cityForm.subtitleEn || undefined,
         descriptionEn: cityForm.descriptionEn || undefined,
+        detailedInfoEn: cityForm.detailedInfoEn || undefined,
         audioUrl: cityForm.audioUrl || undefined,
         audioUrlEn: cityForm.audioUrlEn || undefined,
       };
@@ -264,7 +272,7 @@ const Admin = () => {
 
   const editCity = (c: City) => {
     setEditingCityId(c.id);
-    setCityForm({ id: c.id, name: c.name, subtitle: c.subtitle ?? "", description: c.description ?? "", detailedInfo: c.detailedInfo ?? "", imageUrl: c.imageUrl ?? "", videoUrl: c.videoUrl ?? "", reelUrl: c.reelUrl ?? "", districtId: c.districtId, weatherCityName: c.weatherCityName ?? "", settlementType: c.settlementType ?? "місто", nameEn: c.nameEn ?? "", subtitleEn: c.subtitleEn ?? "", descriptionEn: c.descriptionEn ?? "", audioUrl: c.audioUrl ?? "", audioUrlEn: c.audioUrlEn ?? "" });
+    setCityForm({ id: c.id, name: c.name, subtitle: c.subtitle ?? "", description: c.description ?? "", detailedInfo: c.detailedInfo ?? "", imageUrl: c.imageUrl ?? "", videoUrl: c.videoUrl ?? "", reelUrl: c.reelUrl ?? "", districtId: c.districtId, weatherCityName: c.weatherCityName ?? "", settlementType: c.settlementType ?? "місто", nameEn: c.nameEn ?? "", subtitleEn: c.subtitleEn ?? "", descriptionEn: c.descriptionEn ?? "", detailedInfoEn: c.detailedInfoEn ?? "", audioUrl: c.audioUrl ?? "", audioUrlEn: c.audioUrlEn ?? "" });
   };
 
   const handleDeleteCity = async (id: string) => {
@@ -324,6 +332,7 @@ const Admin = () => {
         reelImageUrl: placeForm.reelImageUrl || undefined,
         venueId: placeForm.venueId || undefined,
         repertoire: placeForm.repertoire || undefined,
+        repertoireEn: placeForm.repertoireEn || undefined,
         // Порожнє поле шлемо лише тоді, коли треба стерти раніше збережену дату.
         archiveAfter: placeForm.type === "event" && placeForm.archiveAfter
           ? placeForm.archiveAfter
@@ -373,7 +382,7 @@ const Admin = () => {
   const editPlace = (p: TourismObject) => {
     setEditingPlaceId(p.id);
     const isDistrictOnly = !p.cityId;
-    setPlaceForm({ id: p.id, slug: p.slug, name: p.name, subtitle: p.subtitle ?? "", description: p.description ?? "", detailedInfo: p.detailedInfo ?? "", imageUrl: p.imageUrl ?? "", videoUrl: p.videoUrl ?? "", reelUrl: p.reelUrl ?? "", reelImageUrl: p.reelImageUrl ?? "", cityId: isDistrictOnly ? p.districtId : (p.cityId ?? ""), districtOnlyMode: isDistrictOnly, type: p.type, mapUrl: p.mapUrl ?? "", latitude: p.latitude != null ? String(p.latitude) : "", longitude: p.longitude != null ? String(p.longitude) : "", address: p.address ?? "", phone: p.phone ?? "", website: p.website ?? "", eventDates: p.eventDates ?? "", hours: p.hours ?? "", amenities: p.amenities ?? "", published: p.published, tourismTypes: p.tourismTypes ?? [], nameEn: p.nameEn ?? "", subtitleEn: p.subtitleEn ?? "", descriptionEn: p.descriptionEn ?? "", detailedInfoEn: p.detailedInfoEn ?? "", addressEn: p.addressEn ?? "", hoursEn: p.hoursEn ?? "", amenitiesEn: p.amenitiesEn ?? "", venueId: p.venueId ?? "", repertoire: p.repertoire ?? "", archiveAfter: p.archiveAfter ?? "", heroFontSize: p.heroFontSize ?? "", audioUrl: p.audioUrl ?? "", audioUrlEn: p.audioUrlEn ?? "" });
+    setPlaceForm({ id: p.id, slug: p.slug, name: p.name, subtitle: p.subtitle ?? "", description: p.description ?? "", detailedInfo: p.detailedInfo ?? "", imageUrl: p.imageUrl ?? "", videoUrl: p.videoUrl ?? "", reelUrl: p.reelUrl ?? "", reelImageUrl: p.reelImageUrl ?? "", cityId: isDistrictOnly ? p.districtId : (p.cityId ?? ""), districtOnlyMode: isDistrictOnly, type: p.type, mapUrl: p.mapUrl ?? "", latitude: p.latitude != null ? String(p.latitude) : "", longitude: p.longitude != null ? String(p.longitude) : "", address: p.address ?? "", phone: p.phone ?? "", website: p.website ?? "", eventDates: p.eventDates ?? "", hours: p.hours ?? "", amenities: p.amenities ?? "", published: p.published, tourismTypes: p.tourismTypes ?? [], nameEn: p.nameEn ?? "", subtitleEn: p.subtitleEn ?? "", descriptionEn: p.descriptionEn ?? "", detailedInfoEn: p.detailedInfoEn ?? "", addressEn: p.addressEn ?? "", hoursEn: p.hoursEn ?? "", amenitiesEn: p.amenitiesEn ?? "", venueId: p.venueId ?? "", repertoire: p.repertoire ?? "", repertoireEn: p.repertoireEn ?? "", archiveAfter: p.archiveAfter ?? "", heroFontSize: p.heroFontSize ?? "", audioUrl: p.audioUrl ?? "", audioUrlEn: p.audioUrlEn ?? "" });
   };
 
   const handleDeletePlace = async (id: string) => {
@@ -626,7 +635,8 @@ const Admin = () => {
                         </div>
                         <FieldGroup label="Name (EN)"><Input value={districtForm.nameEn} onChange={v => setDistrictForm(p => ({ ...p, nameEn: v }))} placeholder="e.g. Bilhorod-Dnistrovskyi district" /></FieldGroup>
                         <FieldGroup label="Subtitle (EN)"><Input value={districtForm.subtitleEn} onChange={v => setDistrictForm(p => ({ ...p, subtitleEn: v }))} placeholder="Short subtitle in English" /></FieldGroup>
-                        <FieldGroup label="Description (EN)"><Input value={districtForm.descriptionEn} onChange={v => setDistrictForm(p => ({ ...p, descriptionEn: v }))} placeholder="Description in English" /></FieldGroup>
+                        <FieldGroup label="Description (EN)"><RichTextEditor value={districtForm.descriptionEn} onChange={v => setDistrictForm(p => ({ ...p, descriptionEn: v }))} /></FieldGroup>
+                        <FieldGroup label="Detailed info (EN)"><RichTextEditor value={districtForm.detailedInfoEn} onChange={v => setDistrictForm(p => ({ ...p, detailedInfoEn: v }))} /></FieldGroup>
                       </div>
                       <div className="flex items-center justify-between pt-2">
                         <SaveBtn saving={saving} label={editingDistrictId ? "Оновити район" : "Створити район"} />
@@ -741,7 +751,8 @@ const Admin = () => {
                         </div>
                         <FieldGroup label="Name (EN)"><Input value={cityForm.nameEn} onChange={v => setCityForm(p => ({ ...p, nameEn: v }))} placeholder="e.g. Odesa" /></FieldGroup>
                         <FieldGroup label="Subtitle (EN)"><Input value={cityForm.subtitleEn} onChange={v => setCityForm(p => ({ ...p, subtitleEn: v }))} placeholder="Short subtitle in English" /></FieldGroup>
-                        <FieldGroup label="Description (EN)"><Input value={cityForm.descriptionEn} onChange={v => setCityForm(p => ({ ...p, descriptionEn: v }))} placeholder="Description in English" /></FieldGroup>
+                        <FieldGroup label="Description (EN)"><RichTextEditor value={cityForm.descriptionEn} onChange={v => setCityForm(p => ({ ...p, descriptionEn: v }))} /></FieldGroup>
+                        <FieldGroup label="Detailed info (EN)"><RichTextEditor value={cityForm.detailedInfoEn} onChange={v => setCityForm(p => ({ ...p, detailedInfoEn: v }))} /></FieldGroup>
                       </div>
                       <div className="flex items-center justify-between pt-2">
                         <SaveBtn saving={saving} label={editingCityId ? "Оновити" : "Створити"} />
@@ -979,6 +990,17 @@ const Admin = () => {
                               value={placeForm.repertoire}
                               onChange={e => setPlaceForm(p => ({ ...p, repertoire: e.target.value }))}
                               placeholder={"01.07 — Наталка Полтавка — 18:00\n05.07 — Лісова пісня — 19:30"}
+                              rows={6}
+                              className="w-full rounded-xl border border-[#002f5e]/15 bg-white px-4 py-2.5 text-[13px] text-[#002f5e] placeholder:text-[#002f5e]/70 focus:border-[#002f5e]/40 focus:outline-none focus:ring-2 focus:ring-[#002f5e]/10 transition font-mono"
+                            />
+                          </div>
+                          <div>
+                            <Label>Репертуар англійською (Repertoire, EN)</Label>
+                            <p className="mb-1 text-[11px] text-[#002f5e]/70">Ті самі рядки з перекладеними назвами. Заповнюється кнопкою «Перекласти автоматично»; порожнє — англійська версія покаже український репертуар</p>
+                            <textarea
+                              value={placeForm.repertoireEn}
+                              onChange={e => setPlaceForm(p => ({ ...p, repertoireEn: e.target.value }))}
+                              placeholder={"01.07 — Natalka Poltavka — 18:00\n05.07 — The Forest Song — 19:30"}
                               rows={6}
                               className="w-full rounded-xl border border-[#002f5e]/15 bg-white px-4 py-2.5 text-[13px] text-[#002f5e] placeholder:text-[#002f5e]/70 focus:border-[#002f5e]/40 focus:outline-none focus:ring-2 focus:ring-[#002f5e]/10 transition font-mono"
                             />

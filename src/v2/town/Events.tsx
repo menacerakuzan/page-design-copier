@@ -35,11 +35,11 @@ const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
  * Події без репертуару — квитком із датами з бази.
  */
 function useTownEvents(data: TownPageData) {
-  const { tl } = useV2();
+  const { tl, lang } = useV2();
   const events = data.placesByType.event;
   return useMemo<Item[]>(() => {
     if (!events?.length) return [];
-    const shows = upcomingShows(events.map((p) => p.o), 45).flatMap((d) => d.shows);
+    const shows = upcomingShows(events.map((p) => p.o), 45, lang).flatMap((d) => d.shows);
     const byVenue = new Map<string, typeof shows>();
     for (const s of shows) {
       const k = norm(s.venue);
